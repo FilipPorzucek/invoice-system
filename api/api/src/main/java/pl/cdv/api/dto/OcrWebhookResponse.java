@@ -65,7 +65,7 @@ public class OcrWebhookResponse {
         @JsonProperty("net_value")
         private BigDecimal netValue;
 
-        @JsonProperty("VAT_rate")
+        @JsonProperty("vat_rate")
         private BigDecimal vatRate;
     }
 

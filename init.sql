@@ -83,7 +83,7 @@ CREATE TABLE public.invoice_items (
     item_id bigint NOT NULL,
     name character varying(255) NOT NULL,
     net_price numeric(38,2),
-    quantity integer NOT NULL,
+    quantity numeric(38,2) NOT NULL,
     tax_rate numeric(38,2),
     invoice_id bigint NOT NULL,
     net_value numeric(38,2)

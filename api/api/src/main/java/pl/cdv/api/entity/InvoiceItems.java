@@ -27,7 +27,7 @@ public class InvoiceItems {
     private String name;
 
     @Column(name = "quantity", nullable = false)
-    private Integer quantity;
+    private BigDecimal quantity;
 
     @Column(name = "net_price")
     private BigDecimal netPrice;
