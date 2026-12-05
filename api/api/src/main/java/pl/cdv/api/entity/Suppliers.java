@@ -16,7 +16,7 @@ public class Suppliers {
     @Column(name = "supplier_id")
     private Long supplierId;
 
-    @Column(name = "nip", nullable = false, unique = true) // NIP musi być unikalny
+    @Column(name = "nip", nullable = false, unique = true)
     private String nip;
 
     @Column(name = "name", nullable = false)

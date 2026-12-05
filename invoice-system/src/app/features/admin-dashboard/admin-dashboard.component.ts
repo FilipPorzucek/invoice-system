@@ -44,9 +44,15 @@ export class AdminDashboardComponent implements OnInit {
 
   users: any[] = [];
   isLoading = true;
+  isSubmitting = false;
 
   editDialogVisible = false;
+  passwordDialogVisible = false;
+  deleteDialogVisible = false;
   selectedUser: any = null;
+
+  passwordError: string | null = null;
+  deleteError: string | null = null;
 
   roles = [
     { label: 'Pracownik (EMPLOYEE)', value: 'EMPLOYEE' },
@@ -61,6 +67,11 @@ export class AdminDashboardComponent implements OnInit {
     email: ['', [Validators.required, Validators.email]],
     role: ['', Validators.required],
     dateOfBirth: [null]
+  });
+
+  passwordForm: FormGroup = this.fb.group({
+    newPassword: ['', [Validators.required, Validators.minLength(6)]],
+    confirmPassword: ['', [Validators.required]]
   });
 
   ngOnInit(): void {
@@ -88,5 +99,69 @@ export class AdminDashboardComponent implements OnInit {
   openEditDialog(user: any) {
     this.selectedUser = user;
     this.editDialogVisible = true;
+  }
+
+  openPasswordDialog(user: any) {
+    this.selectedUser = user;
+    this.passwordError = null;
+    this.passwordForm.reset();
+    this.passwordDialogVisible = true;
+  }
+
+  submitPasswordChange() {
+    this.passwordError = null;
+    if (this.passwordForm.invalid || !this.selectedUser) {
+      return;
+    }
+
+    const { newPassword, confirmPassword } = this.passwordForm.value;
+    if (newPassword !== confirmPassword) {
+      this.passwordError = 'Podane hasła nie są takie same.';
+      return;
+    }
+
+    const userId = this.selectedUser.userId ?? this.selectedUser.id;
+    this.isSubmitting = true;
+
+    this.userService.changeUserPassword(userId, newPassword).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.passwordDialogVisible = false;
+      },
+      error: (err) => {
+        console.error('Błąd podczas zmiany hasła:', err);
+        this.passwordError = 'Nie udało się zmienić hasła.';
+        this.isSubmitting = false;
+      }
+    });
+  }
+
+  openDeleteDialog(user: any) {
+    this.selectedUser = user;
+    this.deleteError = null;
+    this.deleteDialogVisible = true;
+  }
+
+  confirmDeleteUser() {
+    if (!this.selectedUser) {
+      return;
+    }
+
+    const userId = this.selectedUser.userId ?? this.selectedUser.id;
+    this.deleteError = null;
+    this.isSubmitting = true;
+
+    this.userService.deleteUser(userId).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        this.deleteDialogVisible = false;
+        this.loadUsers();
+      },
+      error: (err) => {
+        console.error('Błąd podczas usuwania konta:', err);
+        this.deleteError = 'Nie udało się usunąć konta użytkownika.';
+        this.isSubmitting = false;
+      }
+    });
   }
 }

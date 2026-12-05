@@ -86,6 +86,26 @@ public class UserService {
         userRepository.save(user);
     }
 
+    public void changeUserPassword(Long userId, String newPassword) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono użytkownika o ID: " + userId));
+
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+    public void deleteUser(Long userId, String currentAdminEmail) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("Nie znaleziono użytkownika o ID: " + userId));
+
+        if (user.getEmail().equalsIgnoreCase(currentAdminEmail)) {
+            throw new IllegalArgumentException("Nie możesz usunąć własnego konta administratora.");
+        }
+
+        user.setIsActive(false);
+        user.setDeletedOn(LocalDateTime.now());
+        userRepository.save(user);
+    }
 
 
 }
