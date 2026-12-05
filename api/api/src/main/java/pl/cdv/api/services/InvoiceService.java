@@ -96,17 +96,17 @@ public class InvoiceService {
                     newItem.setInvoice(invoice);
                     newItem.setName(ocrItem.getDescription());
 
-                    int quantity = (ocrItem.getQuantity() != null && ocrItem.getQuantity() > 0)
-                            ? ocrItem.getQuantity().intValue() : 1;
+                    BigDecimal quantity = (ocrItem.getQuantity() != null && ocrItem.getQuantity() > 0)
+                            ? BigDecimal.valueOf(ocrItem.getQuantity()) : BigDecimal.ONE;
                     newItem.setQuantity(quantity);
 
                     BigDecimal finalNetPrice = ocrItem.getNetPrice();
 
                     if (finalNetPrice == null) {
                         if (ocrItem.getNetValue() != null) {
-                            finalNetPrice = ocrItem.getNetValue().divide(BigDecimal.valueOf(quantity), 2, java.math.RoundingMode.HALF_UP);
+                            finalNetPrice = ocrItem.getNetValue().divide(quantity, 2, java.math.RoundingMode.HALF_UP);
                         } else if (ocrData.getSummary() != null && ocrData.getSummary().getTotalNet() != null) {
-                            finalNetPrice = ocrData.getSummary().getTotalNet().divide(BigDecimal.valueOf(quantity), 2, java.math.RoundingMode.HALF_UP);
+                            finalNetPrice = ocrData.getSummary().getTotalNet().divide(quantity, 2, java.math.RoundingMode.HALF_UP);
                         } else {
                             finalNetPrice = BigDecimal.ZERO;
                         }
