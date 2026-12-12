@@ -85,8 +85,15 @@ public class InvoiceService {
                             newSupplier.setNip(nip);
                             newSupplier.setName(ocrData.getSeller().getName());
                             newSupplier.setAddress(ocrData.getSeller().getAddress());
+                            newSupplier.setBankAccountNumber(ocrData.getIban());
                             return supplierRepository.save(newSupplier);
                         });
+
+                // fill in the bank account of a known supplier that has none yet
+                if (supplier.getBankAccountNumber() == null && ocrData.getIban() != null) {
+                    supplier.setBankAccountNumber(ocrData.getIban());
+                    supplierRepository.save(supplier);
+                }
 
                 invoice.setSuppliers(supplier);
             }

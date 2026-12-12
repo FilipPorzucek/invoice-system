@@ -20,6 +20,8 @@ public class OcrWebhookResponse {
         @JsonProperty("invoice_number")
         private String invoiceNumber;
 
+        private String iban;
+
         @JsonProperty("dates")
         private OcrDates dates;
 
