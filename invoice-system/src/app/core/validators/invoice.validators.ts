@@ -58,8 +58,22 @@ export const nipValidator: ValidatorFn = (control: AbstractControl): ValidationE
   if (isEmpty(control.value)) {
     return null;
   }
-  const digits = String(control.value).toUpperCase().replace(/^PL/, '').replace(/[\s-]/g, '');
-  return /^\d{10}$/.test(digits) ? null : { nipFormat: true };
+
+  const normalized = String(control.value).toUpperCase().replace(/[\s.-]/g, '');
+
+  if (normalized.startsWith('PL')) {
+    return /^PL\d{10}$/.test(normalized) ? null : { nipFormat: true };
+  }
+
+  if (/^\d{10}$/.test(normalized)) {
+    return null;
+  }
+
+  if (/^[A-Z]{2,3}[A-Z0-9]{6,14}$/.test(normalized) && /\d/.test(normalized)) {
+    return null;
+  }
+
+  return { nipFormat: true };
 };
 
 export const bankAccountValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
