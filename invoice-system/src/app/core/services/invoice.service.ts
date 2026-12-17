@@ -14,7 +14,6 @@ export class InvoiceService {
   private apiUrl="http://localhost:8081/api/invoices";
   private ocrPodApiUrl = 'http://localhost:8000/api/v1/pod';
   private readonly reportsApiUrl = 'http://localhost:8000/api/v1/reports/invoices';
-  private readonly minioBaseUrl = 'http://localhost:9000';
 
   getEmployeeInvoices():Observable<Invoice[]>{
     return this.http.get<Invoice[]>(`${this.apiUrl}/new`)
@@ -76,10 +75,7 @@ getOcrPodStatus(): Observable<any> {
     return this.http.post<InvoiceReportResponse>(this.reportsApiUrl, filters);
   }
 
-  downloadReport(filePath: string): void {
-    const downloadUrl = `${this.minioBaseUrl}/reports/${filePath}`;
-    const fileName = filePath.split('/').pop() || 'raport_faktur.xlsx';
-
+  downloadReport(downloadUrl: string, fileName: string): void {
     const link = document.createElement('a');
     link.href = downloadUrl;
     link.download = fileName;
