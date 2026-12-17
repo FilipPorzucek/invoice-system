@@ -5,6 +5,9 @@ import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +43,9 @@ public class InvoiceService {
 
     @Value("${ocr.api.url}")
     private String ocrApiUrl;
+
+    @Value("${ocr.api.key}")
+    private String ocrApiKey;
 
     @Value("${webhook.base.url}")
     private String webhookBaseUrl;
@@ -79,8 +85,15 @@ public class InvoiceService {
                             newSupplier.setNip(nip);
                             newSupplier.setName(ocrData.getSeller().getName());
                             newSupplier.setAddress(ocrData.getSeller().getAddress());
+                            newSupplier.setBankAccountNumber(ocrData.getIban());
                             return supplierRepository.save(newSupplier);
                         });
+
+                // fill in the bank account of a known supplier that has none yet
+                if (supplier.getBankAccountNumber() == null && ocrData.getIban() != null) {
+                    supplier.setBankAccountNumber(ocrData.getIban());
+                    supplierRepository.save(supplier);
+                }
 
                 invoice.setSuppliers(supplier);
             }
@@ -299,7 +312,11 @@ public class InvoiceService {
         try {
             String pythonApiUrl = stripTrailingSlash(ocrApiUrl) + "/api/v1/process_invoice";
 
-            ResponseEntity<String> response = restTemplate.postForEntity(pythonApiUrl, requestBody, String.class);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("X-API-Key", ocrApiKey);
+
+            ResponseEntity<String> response = restTemplate.postForEntity(pythonApiUrl, new HttpEntity<>(requestBody, headers), String.class);
             System.out.println("Python przyjął zadanie. Status: " + response.getStatusCode());
         } catch (Exception e) {
             System.err.println("Błąd połączenia z modułem Pythona: " + e.getMessage());
