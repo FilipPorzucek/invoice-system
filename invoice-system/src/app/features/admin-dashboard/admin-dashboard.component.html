@@ -34,8 +34,8 @@
                 </td>
                 <td class="text-center flex justify-content-center gap-2">
                     <p-button icon="pi pi-pencil" styleClass="p-button-rounded p-button-text p-button-info" [pTooltip]="'adminDashboard.edytujDane' | translate" tooltipPosition="bottom" (onClick)="openEditDialog(user)"></p-button>
-                    <p-button icon="pi pi-key" styleClass="p-button-rounded p-button-text p-button-warning" [pTooltip]="'adminDashboard.zmienHaslo' | translate" tooltipPosition="bottom"></p-button>
-                    <p-button icon="pi pi-trash" styleClass="p-button-rounded p-button-text p-button-danger" [pTooltip]="'adminDashboard.usunKonto' | translate" tooltipPosition="bottom"></p-button>
+<p-button icon="pi pi-key" styleClass="p-button-rounded p-button-text p-button-warning" [pTooltip]="'adminDashboard.zmienHaslo' | translate" tooltipPosition="bottom" (onClick)="openPasswordDialog(user)"></p-button>
+<p-button icon="pi pi-trash" styleClass="p-button-rounded p-button-text p-button-danger" [pTooltip]="'adminDashboard.usunKonto' | translate" tooltipPosition="bottom" (onClick)="openDeleteDialog(user)"></p-button>
                 </td>
             </tr>
         </ng-template>
@@ -52,3 +52,89 @@
     [user]="selectedUser" 
     (userSaved)="loadUsers()">
 </app-admin-user-edit-dialog>
+
+
+<p-dialog
+  [header]="'adminDashboard.zmienHaslo' | translate"
+  [(visible)]="passwordDialogVisible"
+  [modal]="true"
+  [style]="{ width: '480px', maxWidth: '95vw' }"
+  [draggable]="false"
+  [resizable]="false">
+
+  <div *ngIf="passwordError" class="error-banner">
+    {{ passwordError }}
+  </div>
+
+  <p *ngIf="selectedUser" style="margin-top: 0;">
+    Użytkownik: <strong>{{ selectedUser.firstName }} {{ selectedUser.lastName }}</strong> ({{ selectedUser.email }})
+  </p>
+
+  <form [formGroup]="passwordForm" (ngSubmit)="submitPasswordChange()" style="display: flex; flex-direction: column; gap: 1rem;">
+    <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+      <label for="newPassword">Nowe hasło</label>
+      <input id="newPassword" type="password" pInputText formControlName="newPassword" placeholder="Minimum 6 znaków" />
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+      <label for="confirmPassword">Powtórz nowe hasło</label>
+      <input id="confirmPassword" type="password" pInputText formControlName="confirmPassword" placeholder="Powtórz hasło" />
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem;">
+      <p-button
+        [label]="'common.anuluj' | translate"
+        icon="pi pi-times"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="passwordDialogVisible = false"
+        [disabled]="isSubmitting">
+      </p-button>
+      <p-button
+        label="Zapisz hasło"
+        icon="pi pi-check"
+        type="submit"
+        severity="info"
+        [disabled]="passwordForm.invalid || isSubmitting"
+        [loading]="isSubmitting">
+      </p-button>
+    </div>
+  </form>
+</p-dialog>
+
+<p-dialog
+  [header]="'adminDashboard.usunKonto' | translate"
+  [(visible)]="deleteDialogVisible"
+  [modal]="true"
+  [style]="{ width: '440px', maxWidth: '95vw' }"
+  [draggable]="false"
+  [resizable]="false">
+
+  <div *ngIf="deleteError" class="error-banner">
+    {{ deleteError }}
+  </div>
+
+  <p *ngIf="selectedUser" style="margin-top: 0;">
+    Czy na pewno chcesz usunąć konto użytkownika
+    <strong>{{ selectedUser.firstName }} {{ selectedUser.lastName }}</strong>
+    ({{ selectedUser.email }})?
+  </p>
+
+  <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem;">
+    <p-button
+      [label]="'common.anuluj' | translate"
+      icon="pi pi-times"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="deleteDialogVisible = false"
+      [disabled]="isSubmitting">
+    </p-button>
+    <p-button
+      label="Usuń"
+      icon="pi pi-trash"
+      severity="danger"
+      (onClick)="confirmDeleteUser()"
+      [loading]="isSubmitting">
+    </p-button>
+  </div>
+</p-dialog>

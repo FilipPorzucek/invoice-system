@@ -29,10 +29,10 @@ public class ApprovalHistory {
     private User user;
 
     @Column(name = "action", nullable = false)
-    private String action; // np. "ZAAKCEPTOWANO", "ODRZUCONO"
+    private String action;
 
     @Column(name = "comment", length = 1000)
-    private String comment; // Opcjonalny powód odrzucenia
+    private String comment;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
