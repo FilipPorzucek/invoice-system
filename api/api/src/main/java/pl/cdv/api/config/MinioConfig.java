@@ -11,11 +11,17 @@ public class MinioConfig {
     @Value("${minio.url}")
     private String minioUrl;
 
+    @Value("${minio.access-key}")
+    private String accessKey;
+
+    @Value("${minio.secret-key}")
+    private String secretKey;
+
     @Bean
     public MinioClient minioClient(){
         return MinioClient.builder()
                 .endpoint(minioUrl)
-                .credentials("admin_super_user", "TrudneHasloProdukcyjne123!")
+                .credentials(accessKey, secretKey)
                 .build();
      }
     }

@@ -26,6 +26,8 @@ services:
    - SPRING_DATASOURCE_USERNAME=postgres
    - SPRING_DATASOURCE_PASSWORD=1234
    - MINIO_URL=http://host.docker.internal:9000
+   - MINIO_ROOT_USER=${MINIO_ROOT_USER}
+   - MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}
    - OCR_API_URL=http://host.docker.internal:8000
    - WEBHOOK_BASE_URL=http://host.docker.internal:8081
   extra_hosts:
