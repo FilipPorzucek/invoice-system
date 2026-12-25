@@ -275,7 +275,6 @@ public class InvoiceService {
 
     @Transactional
     public Long initInvoiceUpload(MultipartFile file,String email) {
-        // unique key, so files with the same name never overwrite each other
         String extension = StringUtils.getFilenameExtension(file.getOriginalFilename());
         String minioPath = "faktury/" + Year.now() + "/" + UUID.randomUUID() + (extension != null ? "." + extension : "");
 
