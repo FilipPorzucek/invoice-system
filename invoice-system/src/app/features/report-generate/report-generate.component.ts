@@ -95,7 +95,7 @@ generateReport(): void {
       next: (response) => {
         this.isLoading = false;
         console.log('Odpowiedź serwera raportów:', response);
-        this.invoiceService.downloadReport(response.file_path);
+        this.invoiceService.downloadReport(response.download_url, response.filename);
       },
       error: (err) => {
         this.isLoading = false;
