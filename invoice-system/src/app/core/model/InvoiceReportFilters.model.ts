@@ -11,5 +11,6 @@ export interface InvoiceReportFilters {
 }
 
 export interface InvoiceReportResponse {
-  file_path: string;
+  filename: string;
+  download_url: string;
 }

@@ -10,6 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -25,10 +26,12 @@ import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -272,7 +275,8 @@ public class InvoiceService {
 
     @Transactional
     public Long initInvoiceUpload(MultipartFile file,String email) {
-        String minioPath = "faktury/2026/" + file.getOriginalFilename();
+        String extension = StringUtils.getFilenameExtension(file.getOriginalFilename());
+        String minioPath = "faktury/" + Year.now() + "/" + UUID.randomUUID() + (extension != null ? "." + extension : "");
 
         try{
             minioClient.putObject(
